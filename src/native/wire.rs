@@ -137,9 +137,23 @@ pub fn write_len_delimited<E>(
     buf: &mut Vec<u8>,
     body: impl FnOnce(&mut Vec<u8>) -> Result<(), E>,
 ) -> Result<(), E> {
-    let start = buf.len();
-    buf.push(0);
+    let start = open_len(buf);
     body(buf)?;
+    close_len(buf, start);
+    Ok(())
+}
+
+/// Reserve the length prefix of a payload about to be written; give the returned
+/// position to [`close_len`] once it is.
+#[inline]
+pub fn open_len(buf: &mut Vec<u8>) -> usize {
+    buf.push(0);
+    buf.len() - 1
+}
+
+/// Write the length prefix of the payload that started after `start` (see [`open_len`]).
+#[inline]
+pub fn close_len(buf: &mut Vec<u8>, start: usize) {
     let len = buf.len() - start - 1;
     let prefix = varint_len(len as u64);
     if prefix == 1 {
@@ -153,7 +167,6 @@ pub fn write_len_delimited<E>(
         }
         buf[start + prefix - 1] &= 0x7f;
     }
-    Ok(())
 }
 
 #[cfg(test)]

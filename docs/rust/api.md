@@ -51,6 +51,30 @@ resolved-descriptor path below.
 ## Conversion (cached / high-throughput)
 
 ```rust
+// protoruf::descriptor_resolver
+impl DescriptorResolver {
+    pub fn from_descriptor_bytes(bytes: &[u8]) -> Result<Self, String>;
+    pub fn codec(&self, message_type: &str) -> Result<Arc<JsonCodec>, String>;
+}
+
+// protoruf::json_codec
+impl JsonCodec {
+    pub fn new(descriptor: MessageDescriptor) -> Self;
+    pub fn json_to_protobuf(&self, json_str: &str) -> Result<Vec<u8>, String>;
+    pub fn protobuf_to_json(
+        &self,
+        protobuf_bytes: &[u8],
+        output: JsonOutputOptions, // protoruf::core: { pretty, include_default_values }
+    ) -> Result<String, String>;
+}
+```
+
+Build one `DescriptorResolver` per descriptor and get the codec of each message type once: this is
+what the `DescriptorCache` of each binding does internally.
+
+### From a `MessageDescriptor`
+
+```rust
 pub fn load_descriptor_pool(descriptor_bytes: &[u8]) -> Result<DescriptorPool, String>;
 
 pub fn get_message_descriptor(
@@ -70,9 +94,8 @@ pub fn protobuf_to_json_string_with_descriptor(
 ) -> Result<String, String>;
 ```
 
-Decode the pool once with `load_descriptor_pool`, resolve each message type once with
-`get_message_descriptor`, then call the `*_with_descriptor` helpers in your hot loop. This is
-exactly what the `DescriptorCache` of each binding does internally.
+These give the same results through `prost-reflect` alone, several times slower than a
+`JsonCodec`.
 
 ## JSON shape
 

@@ -94,9 +94,30 @@ pub fn protobuf_to_json_string(
 
 ### Conversion (cached / high-throughput)
 
-Decode the descriptor pool once, resolve each message type once, then call the
-`*_with_descriptor` helpers in your hot loop. This is exactly what each binding's
+Build one `DescriptorResolver` per descriptor, get the `JsonCodec` of each message type
+once, then reuse it in your hot loop. This is exactly what each binding's
 `DescriptorCache` does internally.
+
+```rust
+// protoruf::descriptor_resolver
+impl DescriptorResolver {
+    pub fn from_descriptor_bytes(bytes: &[u8]) -> Result<Self, String>;
+    pub fn codec(&self, message_type: &str) -> Result<Arc<JsonCodec>, String>;
+}
+
+// protoruf::json_codec
+impl JsonCodec {
+    pub fn new(descriptor: MessageDescriptor) -> Self;
+    pub fn json_to_protobuf(&self, json_str: &str) -> Result<Vec<u8>, String>;
+    pub fn protobuf_to_json(
+        &self,
+        protobuf_bytes: &[u8],
+        output: JsonOutputOptions, // protoruf::core: { pretty, include_default_values }
+    ) -> Result<String, String>;
+}
+```
+
+The helpers below take a `MessageDescriptor`; same results, several times slower:
 
 ```rust
 pub fn load_descriptor_pool(descriptor_bytes: &[u8]) -> Result<DescriptorPool, String>;
@@ -118,7 +139,7 @@ pub fn protobuf_to_json_string_with_descriptor(
 ) -> Result<String, String>;
 ```
 (`*_with_descriptor_owned` variants taking `MessageDescriptor` by value also
-exist and are what the bindings call.) `DescriptorPool` and `MessageDescriptor`
+exist.) `DescriptorPool` and `MessageDescriptor`
 come from the [`prost-reflect`](https://docs.rs/prost-reflect) crate. protoruf
 does **not** re-export them, so to name these types in your own code add
 `prost-reflect` as a direct dependency of your crate (match protoruf's version,
@@ -160,13 +181,14 @@ let descriptor = core::compile_proto_from_sources(files, "message.proto", true)?
 
 ```rust
 use protoruf::core;
+use protoruf::descriptor_resolver::DescriptorResolver;
 
 let descriptor = core::compile_proto("schema.proto", None)?;
-let pool = core::load_descriptor_pool(&descriptor)?;           // expensive step, once
-let md   = core::get_message_descriptor(&pool, "message.Message")?; // resolve once
+let resolver = DescriptorResolver::from_descriptor_bytes(&descriptor)?; // expensive step, once
+let codec = resolver.codec("message.Message")?;                         // resolve once
 
 for json_data in json_stream {
-    let wire = core::json_to_protobuf_bytes_with_descriptor(&json_data, &md)?;
+    let wire = codec.json_to_protobuf(&json_data)?;
     process(wire);
 }
 ```
@@ -201,9 +223,8 @@ validating JSON, follow these rules exactly:
 3. Argument order for `protobuf_to_json_string` is
    `(protobuf_bytes, descriptor_bytes, message_type, pretty)` — `message_type`
    before `pretty`.
-4. For more than a few conversions, call `load_descriptor_pool` +
-   `get_message_descriptor` once and reuse the `*_with_descriptor` helpers in the
-   loop; this avoids descriptor hashing and global LRU lookup per message.
+4. For more than a few conversions, build a `DescriptorResolver` once and reuse the
+   `JsonCodec` from its `codec()` in the loop; this avoids descriptor hashing and global LRU lookup per message.
 5. Do **not** enable the `python`/`node`/`wasm` cargo features for library use —
    they only build FFI artifacts.
 6. Emit JSON in protoruf's shape (snake_case fields, numeric enums, numeric

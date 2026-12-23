@@ -82,11 +82,12 @@ impl DescriptorCache {
 
     #[napi]
     pub fn json_to_protobuf(&self, json_str: String, message_type: String) -> Result<Buffer> {
-        let desc = self
+        let codec = self
             .resolver
-            .resolve(&message_type)
+            .codec(&message_type)
             .map_err(|e| Error::from_reason(e))?;
-        core::json_to_protobuf_bytes_with_descriptor_owned(&json_str, desc)
+        codec
+            .json_to_protobuf(&json_str)
             .map(Buffer::from)
             .map_err(|e| Error::from_reason(e))
     }
@@ -98,15 +99,16 @@ impl DescriptorCache {
         message_type: String,
         pretty: Option<bool>,
     ) -> Result<String> {
-        let desc = self
+        let codec = self
             .resolver
-            .resolve(&message_type)
+            .codec(&message_type)
             .map_err(|e| Error::from_reason(e))?;
-        core::protobuf_to_json_string_with_descriptor_owned(
-            &protobuf_bytes,
-            desc,
-            pretty.unwrap_or(false),
-        )
-        .map_err(|e| Error::from_reason(e))
+        let options = core::JsonOutputOptions {
+            pretty: pretty.unwrap_or(false),
+            ..Default::default()
+        };
+        codec
+            .protobuf_to_json(&protobuf_bytes, options)
+            .map_err(|e| Error::from_reason(e))
     }
 }

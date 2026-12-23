@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requires Pydantic 2.14 or later, the first release that supports it; the minimum stays
   2.13.4 on older versions.
 
+- Rust: `DescriptorResolver::codec()` returns a reusable `JsonCodec` for a message type, the
+  fastest way to convert many messages between JSON and protobuf.
+
 ### Fixed
 
 - Compiling a very deeply nested `.proto` file raises a clear error instead of panicking
@@ -21,9 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
+- **JSON ↔ protobuf converts directly** between JSON and the wire format, without building an
+  intermediate message, in Python, Node.js and WASM. Measured locally from Python 3.14:
+  4-10x faster on small, mixed and nested messages, 3-5x on text, 1.2-1.5x on long lists of
+  doubles, where reading and printing the numbers dominates. Results and errors are
+  unchanged: invalid or unusual input, and pretty printing, still go through prost-reflect.
+  The `.wasm` file grows by about 6 % (before `wasm-opt`).
+- Native codec: long packed lists of numbers decode about 1.8x faster and encode about 1.2x
+  faster.
 - prost-reflect 0.16.4 → 0.16.5, which fixes an encoding regression: JSON → protobuf is
   15-19 % faster and compiling `.proto` files about 14 % faster (measured locally).
-  Protobuf → JSON and the native codec are unchanged.
+  This now only matters for the input still handled by prost-reflect.
 
 ### Packaging & CI
 
@@ -33,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requires Rust 1.95 or later (parking_lot).
 - PyPI classifiers list the supported Python versions.
 - The `PGO check` workflow now builds and times the CPython 3.15 wheel.
+- A randomized test and the fuzz targets check the direct JSON conversion against
+  prost-reflect.
 
 ## [0.5.3] - 2026-10-29
 

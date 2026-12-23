@@ -72,11 +72,12 @@ impl DescriptorCache {
 
     #[wasm_bindgen(js_name = jsonToProtobuf)]
     pub fn json_to_protobuf(&self, json_str: &str, message_type: &str) -> Result<Vec<u8>, JsError> {
-        let desc = self
+        let codec = self
             .resolver
-            .resolve(message_type)
+            .codec(message_type)
             .map_err(|e| JsError::new(&e))?;
-        core::json_to_protobuf_bytes_with_descriptor_owned(json_str, desc)
+        codec
+            .json_to_protobuf(json_str)
             .map_err(|e| JsError::new(&e))
     }
 
@@ -87,15 +88,16 @@ impl DescriptorCache {
         message_type: &str,
         pretty: Option<bool>,
     ) -> Result<String, JsError> {
-        let desc = self
+        let codec = self
             .resolver
-            .resolve(message_type)
+            .codec(message_type)
             .map_err(|e| JsError::new(&e))?;
-        core::protobuf_to_json_string_with_descriptor_owned(
-            protobuf_bytes,
-            desc,
-            pretty.unwrap_or(false),
-        )
-        .map_err(|e| JsError::new(&e))
+        let options = core::JsonOutputOptions {
+            pretty: pretty.unwrap_or(false),
+            ..Default::default()
+        };
+        codec
+            .protobuf_to_json(protobuf_bytes, options)
+            .map_err(|e| JsError::new(&e))
     }
 }

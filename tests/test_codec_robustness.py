@@ -162,3 +162,28 @@ def _varint(value: int) -> bytes:
         value >>= 7
     out.append(value)
     return bytes(out)
+
+
+@pytest.mark.parametrize("count", [0, 1, 127, 1000])
+def test_packed_lists_of_every_length(schema: Schema, count: int) -> None:
+    codec = schema.codec("fuzz.Node")
+    values = [(-1) ** i * 7**i % 2**40 for i in range(count)]
+    data = codec.encode({"values": values})
+    assert codec.decode(data)["values"] == values
+    # A second packed run, then single elements, extend the list.
+    assert codec.decode(data + data + b"\x10\x05")["values"] == values * 2 + [5]
+
+
+@pytest.mark.parametrize("payload", [b"\x80", b"\x01\x80", b"\xff" * 10 + b"\x01"])
+def test_malformed_packed_lists_are_refused(schema: Schema, payload: bytes) -> None:
+    with pytest.raises(ValueError):
+        schema.codec("fuzz.Node").decode(b"\x12" + _varint(len(payload)) + payload)
+
+
+@pytest.mark.parametrize("text", ["", "a", "ab", "\x00\x7f", "é", "aé", "日本語", "😀" * 50, "x" * 9999])
+def test_strings_of_every_width(schema: Schema, text: str) -> None:
+    codec = schema.codec("fuzz.Node")
+    decoded = codec.decode(codec.encode({"name": text}))["name"]
+    assert decoded == text
+    assert hash(decoded) == hash(text)
+    assert decoded.isascii() == text.isascii()

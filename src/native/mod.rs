@@ -5,6 +5,7 @@
 //! encoding primitives and [`wkt`] the calendar rules of the well-known types.
 //! Bindings walk a plan to read or build their own values.
 
+pub mod json;
 pub mod plan;
 pub mod wire;
 pub mod wkt;

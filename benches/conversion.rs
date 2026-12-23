@@ -1,5 +1,5 @@
 use criterion::{Criterion, criterion_group, criterion_main};
-use protoruf::core;
+use protoruf::core::{self, JsonOutputOptions};
 use protoruf::descriptor_resolver::DescriptorResolver;
 use std::collections::HashMap;
 use std::hint::black_box;
@@ -48,8 +48,8 @@ fn bench_hot_json_to_proto(c: &mut Criterion) {
 
     c.bench_function("hot_json_to_proto", |b| {
         b.iter(|| {
-            let desc = resolver.resolve("message.Message").unwrap();
-            core::json_to_protobuf_bytes_with_descriptor_owned(black_box(&json), desc).unwrap()
+            let codec = resolver.codec("message.Message").unwrap();
+            codec.json_to_protobuf(black_box(&json)).unwrap()
         });
     });
 }
@@ -80,8 +80,9 @@ fn bench_hot_proto_to_json(c: &mut Criterion) {
 
     c.bench_function("hot_proto_to_json", |b| {
         b.iter(|| {
-            let desc = resolver.resolve("message.Message").unwrap();
-            core::protobuf_to_json_string_with_descriptor_owned(black_box(&protobuf), desc, false)
+            let codec = resolver.codec("message.Message").unwrap();
+            codec
+                .protobuf_to_json(black_box(&protobuf), JsonOutputOptions::default())
                 .unwrap()
         });
     });
@@ -115,7 +116,7 @@ fn bench_large_descriptor_paths(c: &mut Criterion) {
     let descriptor = large_descriptor();
     let json = r#"{"id":"bench"}"#;
     let resolver = DescriptorResolver::from_descriptor_bytes(&descriptor).unwrap();
-    let message_descriptor = resolver.resolve("bench.Item").unwrap();
+    let codec = resolver.codec("bench.Item").unwrap();
 
     // Prime the global LRU before measuring hits.
     core::json_to_protobuf_bytes(json, &descriptor, "bench.Item").unwrap();
@@ -132,13 +133,7 @@ fn bench_large_descriptor_paths(c: &mut Criterion) {
         });
     });
     group.bench_function("explicit_cache", |b| {
-        b.iter(|| {
-            core::json_to_protobuf_bytes_with_descriptor_owned(
-                black_box(json),
-                message_descriptor.clone(),
-            )
-            .unwrap()
-        });
+        b.iter(|| codec.json_to_protobuf(black_box(json)).unwrap());
     });
     group.finish();
 }

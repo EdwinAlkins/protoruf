@@ -25,6 +25,7 @@ mod pool_cache;
 pub mod core;
 pub mod describe;
 pub mod descriptor_resolver;
+pub mod json_codec;
 pub mod native;
 pub mod standard_protos;
 

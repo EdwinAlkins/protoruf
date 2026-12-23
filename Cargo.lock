@@ -640,6 +640,7 @@ dependencies = [
 name = "protoruf"
 version = "0.5.3"
 dependencies = [
+ "base64",
  "criterion",
  "lru",
  "napi",

@@ -334,6 +334,7 @@ dependencies = [
 name = "protoruf"
 version = "0.5.3"
 dependencies = [
+ "base64",
  "lru",
  "napi-build",
  "parking_lot",
@@ -351,6 +352,7 @@ dependencies = [
  "libfuzzer-sys",
  "prost-reflect",
  "protoruf",
+ "serde_json",
 ]
 
 [[package]]

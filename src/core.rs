@@ -27,7 +27,7 @@ pub struct JsonOutputOptions {
 /// Serialization options matching protoruf's historical JSON shape:
 /// proto field names (snake_case), 64-bit integers as JSON numbers, and enums
 /// as their numeric value.
-fn serialize_options(include_default_values: bool) -> SerializeOptions {
+pub(crate) fn serialize_options(include_default_values: bool) -> SerializeOptions {
     SerializeOptions::new()
         .use_proto_field_name(true)
         .stringify_64_bit_integers(false)
@@ -298,8 +298,7 @@ pub fn json_to_protobuf_bytes(
     message_type: &str,
 ) -> Result<Vec<u8>, String> {
     let pool = pool_cache::load_descriptor_pool_cached(descriptor_bytes)?;
-    let message_descriptor = get_message_descriptor(&pool, message_type)?;
-    json_to_protobuf_bytes_with_descriptor_owned(json_str, message_descriptor)
+    pool.codec(message_type)?.json_to_protobuf(json_str)
 }
 
 /// Convert a Protobuf message (bytes) to a JSON string
@@ -324,8 +323,8 @@ pub fn protobuf_to_json_string_with_options(
     output: JsonOutputOptions,
 ) -> Result<String, String> {
     let pool = pool_cache::load_descriptor_pool_cached(descriptor_bytes)?;
-    let message_descriptor = get_message_descriptor(&pool, message_type)?;
-    protobuf_to_json_string_with_descriptor_options(protobuf_bytes, message_descriptor, output)
+    pool.codec(message_type)?
+        .protobuf_to_json(protobuf_bytes, output)
 }
 
 #[cfg(test)]

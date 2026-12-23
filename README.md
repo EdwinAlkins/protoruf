@@ -93,6 +93,8 @@ samples under [`examples/`](examples/) (Python) and [`examples/js/`](examples/js
 ```
 src/
 ├── core.rs     # pure-Rust engine: .proto compilation, JSON ↔ Protobuf, descriptor pool
+├── json_codec.rs # JSON ↔ Protobuf for one message type: direct (native/json.rs) or via core
+├── native/     # precomputed plans and wire format, shared by the codecs
 ├── lib.rs      # module hub (feature-gated bindings)
 ├── python.rs   # PyO3 binding        (feature "python")  -> CPython extension
 ├── node.rs     # napi-rs binding     (feature "node")    -> Node.js .node addon

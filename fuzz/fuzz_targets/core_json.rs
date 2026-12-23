@@ -1,5 +1,5 @@
 //! Arbitrary text -> protobuf (prost-reflect's JSON mapping): no panic; and what encodes
-//! decodes back to JSON.
+//! decodes back to JSON. The direct conversion gives the same message, or gives up.
 #![no_main]
 
 mod schema;
@@ -14,8 +14,19 @@ fuzz_target!(|data: &[u8]| {
         return;
     };
     let node = schema::node();
-    if let Ok(bytes) = json_to_protobuf_bytes_with_descriptor(text, &node) {
-        protobuf_to_json_string_with_descriptor(&bytes, &node, false)
-            .unwrap_or_else(|e| panic!("encoded JSON does not decode: {e}\n{text}"));
+    let direct = schema::plan().json_to_wire(text);
+    let decode = |bytes: &[u8]| {
+        protobuf_to_json_string_with_descriptor(bytes, &node, false)
+            .unwrap_or_else(|e| panic!("encoded JSON does not decode: {e}\n{text}"))
+    };
+    match json_to_protobuf_bytes_with_descriptor(text, &node) {
+        Ok(bytes) => {
+            let json = decode(&bytes);
+            if let Ok(direct) = direct {
+                assert_eq!(direct.len(), bytes.len(), "{text}");
+                schema::assert_same_json(&decode(&direct), &json);
+            }
+        }
+        Err(e) => assert!(direct.is_err(), "only the direct path accepts: {e}\n{text}"),
     }
 });
