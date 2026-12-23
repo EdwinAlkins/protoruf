@@ -4,7 +4,8 @@ JSON path, on messages of every shape.
     python scripts/pgo-train.py          # run the workload (on an instrumented build)
     python scripts/pgo-train.py --bench  # time encode / decode, µs per message
 
-`scripts/pgo-prepare.sh` runs it to build the Linux wheels with PGO.
+`scripts/pgo-prepare.sh` runs it to build the Linux wheels with PGO, and
+`maturin build --pgo` the Windows and macOS ones.
 """
 
 import datetime
@@ -15,6 +16,7 @@ import timeit
 from pydantic import BaseModel
 
 from protoruf import (
+    DescriptorCache,
     OpenIntEnum,
     Schema,
     compile_proto_from_sources,
@@ -116,7 +118,7 @@ def reading(rng: random.Random, size: int) -> Reading:
     )
 
 
-def bench(schema: Schema, batch: Batch, single: Reading) -> None:
+def bench(schema: Schema, cache: DescriptorCache, batch: Batch, single: Reading) -> None:
     def per_call(function: object) -> float:
         timer = timeit.Timer(function)  # type: ignore[arg-type]
         number, _ = timer.autorange()
@@ -129,16 +131,21 @@ def bench(schema: Schema, batch: Batch, single: Reading) -> None:
             encode = per_call(lambda: codec.encode(message))
             decode = per_call(lambda: codec.decode(data))
             print(f"{name:8} {mode:9} encode {encode:8.2f} µs  decode {decode:8.2f} µs")
+        text = cache.protobuf_to_json(data, f"train.{name}")
+        encode = per_call(lambda: cache.json_to_protobuf(text, f"train.{name}"))
+        decode = per_call(lambda: cache.protobuf_to_json(data, f"train.{name}"))
+        print(f"{name:8} json      encode {encode:8.2f} µs  decode {decode:8.2f} µs")
 
 
 def main() -> None:
     rng = random.Random(7)
     descriptor = compile_proto_from_sources({"train.proto": PROTO}, root="train.proto")
     schema = Schema(descriptor)
+    cache = DescriptorCache(descriptor)
     batches = [Batch(id=str(i), readings=[reading(rng, s) for s in (2, 8, 32)]) for i in range(20)]
     singles = [reading(rng, s) for s in (0, 1, 4, 16, 64) for _ in range(20)]
     if "--bench" in sys.argv:
-        bench(schema, batches[0], singles[60])
+        bench(schema, cache, batches[0], singles[60])
         return
     for mode in ("validate", "construct", "dict"):
         batch_codec = schema.codec("train.Batch", Batch, mode=mode)
@@ -148,11 +155,14 @@ def main() -> None:
                 batch_codec.decode(batch_codec.encode(batch))
             for single in singles:
                 reading_codec.decode(reading_codec.encode(single))
-    for _ in range(5):
-        for single in singles[:40]:
-            data = schema.codec("train.Reading", Reading).encode(single)
-            text = protobuf_to_json(data, descriptor, message_type="train.Reading")
-            json_to_protobuf(text, descriptor, "train.Reading")
+    encoded = [("train.Batch", schema.codec("train.Batch", Batch).encode(b)) for b in batches]
+    encoded += [("train.Reading", schema.codec("train.Reading", Reading).encode(s)) for s in singles]
+    for _ in range(30):
+        for name, data in encoded:
+            cache.json_to_protobuf(cache.protobuf_to_json(data, name), name)
+    for name, data in encoded:
+        text = protobuf_to_json(data, descriptor, message_type=name)
+        json_to_protobuf(text, descriptor, name)
 
 
 if __name__ == "__main__":

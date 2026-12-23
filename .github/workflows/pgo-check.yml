@@ -1,6 +1,6 @@
 name: PGO check
 
-# Builds the Linux wheel as publish-pypi.yml does, with and without profile-guided
+# Builds the wheels as publish-pypi.yml does, with and without profile-guided
 # optimization, checks the PGO wheel and times both. Publishes nothing.
 
 on:
@@ -8,12 +8,21 @@ on:
   pull_request:
     paths:
       - scripts/pgo-*
+      - pyproject.toml
       - .github/workflows/pgo-check.yml
       - .github/workflows/publish-pypi.yml
 
 jobs:
   pgo:
-    runs-on: ubuntu-latest
+    name: PGO (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,7 +38,8 @@ jobs:
         uses: PyO3/maturin-action@v1
         with:
           command: build
-          args: --profile dist --locked --out dist -i python3.15
+          args: --profile dist --locked --out dist -i python3.15 ${{ matrix.os != 'ubuntu-latest' && '--pgo' || '' }}
+          rustup-components: llvm-tools
           manylinux: auto
           before-script-linux: source scripts/pgo-prepare.sh python3.15
       - name: Check the PGO wheel
@@ -38,6 +48,8 @@ jobs:
           python -m pip install --no-index --no-deps --find-links dist protoruf
           python scripts/check-wheel.py
       - name: Time both wheels
+        env:
+          PYTHONUTF8: '1'
         run: |
           for wheels in plain dist plain dist; do
             python -m pip install --quiet --force-reinstall --no-deps "$wheels"/*.whl

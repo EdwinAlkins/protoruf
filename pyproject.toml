@@ -51,3 +51,5 @@ docs = [
 features = ["python"]
 python-source = "python"
 module-name = "protoruf._protoruf"
+# `maturin build --pgo` (Windows and macOS wheels; Linux: scripts/pgo-prepare.sh).
+pgo-command = "python scripts/pgo-train.py"

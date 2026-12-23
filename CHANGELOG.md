@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The `.wasm` file grows by about 6 % (before `wasm-opt`).
 - Native codec: long packed lists of numbers decode about 1.8x faster and encode about 1.2x
   faster.
+- Windows and macOS wheels are now built with profile-guided optimization, as the Linux ones
+  already were, and the training covers the JSON conversions. Measured on Linux: 7-19 % less
+  time for the native codec on typical messages, 15-35 % for JSON.
 - prost-reflect 0.16.4 → 0.16.5, which fixes an encoding regression: JSON → protobuf is
   15-19 % faster and compiling `.proto` files about 14 % faster (measured locally).
   This now only matters for the input still handled by prost-reflect.
@@ -43,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1.0.230, serde_json 1.0.157, lru 0.19 and parking_lot 0.13. Building from source now
   requires Rust 1.95 or later (parking_lot).
 - PyPI classifiers list the supported Python versions.
-- The `PGO check` workflow now builds and times the CPython 3.15 wheel.
+- The `PGO check` workflow now builds and times the CPython 3.15 wheel, on every platform.
 - A randomized test and the fuzz targets check the direct JSON conversion against
   prost-reflect.
 
