@@ -1,0 +1,22 @@
+.github/workflows/pgo-check.yml
+  h_f3ef0ff4c98f5f 3,11,17-25,41-42,51-52
+.github/workflows/publish-pypi.yml
+  h_f3ef0ff4c98f5f 36-38
+CHANGELOG.md
+  h_f3ef0ff4c98f5f 35-37,49
+pyproject.toml
+  h_f3ef0ff4c98f5f 54-55
+scripts/pgo-train.py
+  h_f3ef0ff4c98f5f 7-8,19,121,134-137,144,148,158-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c478a86085a9c6f345b9882f9d6f982ac6a8e1cb",
+  "prompts": {},
+  "humans": {
+    "h_f3ef0ff4c98f5f": {
+      "author": "William Nauroy <william.nauroy@gmail.com>"
+    }
+  }
+}
