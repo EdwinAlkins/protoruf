@@ -1,0 +1,30 @@
+.github/workflows/pgo-check.yml
+  h_f3ef0ff4c98f5f 21,26,32,34
+.github/workflows/publish-pypi.yml
+  h_f3ef0ff4c98f5f 27
+.github/workflows/python-test.yml
+  h_f3ef0ff4c98f5f 17
+CHANGELOG.md
+  h_f3ef0ff4c98f5f 8-22
+Cargo.lock
+  h_f3ef0ff4c98f5f 239,421,435,490,523,538,682,758,760,772,774,781,783,791,793,798,803,805,810,964,1009-1019,1043,1116,1202
+Cargo.toml
+  h_f3ef0ff4c98f5f 29
+dev-docs/MIGRATION_PYTHON_314.md
+  h_f3ef0ff4c98f5f 4
+dev-docs/PYPI_DEPLOY.md
+  h_f3ef0ff4c98f5f 82-83
+pyproject.toml
+  h_f3ef0ff4c98f5f 12-20,22-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0aa0b2a7b8656d50f1352cdb6e56aa9f3e8c968a",
+  "prompts": {},
+  "humans": {
+    "h_f3ef0ff4c98f5f": {
+      "author": "William Nauroy <william.nauroy@gmail.com>"
+    }
+  }
+}
