@@ -26,7 +26,7 @@ lru = "0.18"
 # pyo3 is now OPTIONAL: it is only compiled when the `python` feature is on
 # (maturin enables it). This lets the `node`/`wasm` builds avoid pulling PyO3,
 # whose `extension-module` setting is incompatible with non-Python linking.
-pyo3 = { version = "0.29", optional = true }
+pyo3 = { version = "0.30", optional = true }
 
 # Node.js native addon (napi-rs) — enabled by the `node` feature.
 napi = { version = "2", optional = true, features = ["napi8"] }

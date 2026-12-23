@@ -5,6 +5,21 @@ All notable changes to **protoruf** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Python 3.15 support**: the test suite runs on CPython 3.15, and wheels are built for it
+  on Linux x86_64, Windows x64, macOS Intel, and macOS arm64. On Python 3.15, protoruf
+  requires Pydantic 2.14 or later, the first release that supports it; the minimum stays
+  2.13.4 on older versions.
+
+### Packaging & CI
+
+- PyO3 0.29 → 0.30, the first release that supports the final Python 3.15.
+- PyPI classifiers list the supported Python versions.
+- The `PGO check` workflow now builds and times the CPython 3.15 wheel.
+
 ## [0.5.3] - 2026-10-29
 
 ### Fixed
