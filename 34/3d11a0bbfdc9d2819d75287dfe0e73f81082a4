@@ -1,0 +1,20 @@
+CHANGELOG.md
+  h_f3ef0ff4c98f5f 17-27,31-33
+Cargo.lock
+  h_f3ef0ff4c98f5f 67,69,166,186,315,317,332,334,348,350,361,384,389,391,398,400,523,525,533,535,594,596,604,606,609,617,619,622,632,634,661,663,676,678,680,774,776,839,841,870,872,879,881,885,890,892,1128,1130
+Cargo.toml
+  h_f3ef0ff4c98f5f 15,22-23
+fuzz/Cargo.lock
+  h_f3ef0ff4c98f5f 155,157,168,191,196,198,257,259,267,269,316,358,360,373,375,377,400,402
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "343d11a0bbfdc9d2819d75287dfe0e73f81082a4",
+  "prompts": {},
+  "humans": {
+    "h_f3ef0ff4c98f5f": {
+      "author": "William Nauroy <william.nauroy@gmail.com>"
+    }
+  }
+}
