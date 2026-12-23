@@ -14,9 +14,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requires Pydantic 2.14 or later, the first release that supports it; the minimum stays
   2.13.4 on older versions.
 
+### Fixed
+
+- Compiling a very deeply nested `.proto` file raises a clear error instead of panicking
+  (protox 0.10). Message definitions can now be nested at most 31 levels deep.
+
+### Performance
+
+- prost-reflect 0.16.4 → 0.16.5, which fixes an encoding regression: JSON → protobuf is
+  15-19 % faster and compiling `.proto` files about 14 % faster (measured locally).
+  Protobuf → JSON and the native codec are unchanged.
+
 ### Packaging & CI
 
 - PyO3 0.29 → 0.30, the first release that supports the final Python 3.15.
+- Other updates, with no measurable effect on speed: protox 0.10, prost 0.14.6, serde
+  1.0.230, serde_json 1.0.157, lru 0.19 and parking_lot 0.13. Building from source now
+  requires Rust 1.95 or later (parking_lot).
 - PyPI classifiers list the supported Python versions.
 - The `PGO check` workflow now builds and times the CPython 3.15 wheel.
 
