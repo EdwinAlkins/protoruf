@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `PGO check` workflow now builds and times the CPython 3.15 wheel, on every platform.
 - A randomized test and the fuzz targets check the direct JSON conversion against
   prost-reflect.
+- CI and releases use a fixed version of wasm-pack (0.15.2).
 
 ## [0.5.3] - 2026-10-29
 

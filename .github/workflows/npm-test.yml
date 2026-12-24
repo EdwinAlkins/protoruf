@@ -26,6 +26,10 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-pack
         uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          # Pinned: "latest" falls back to v0.9.1, whose wasm-opt rejects our module,
+          # when the GitHub API lookup fails.
+          version: v0.15.2
       - name: Install dependencies
         run: npm ci
       # `pretest:js` builds both the native addon (napi) and the WASM package
