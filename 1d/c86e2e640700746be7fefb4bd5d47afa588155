@@ -1,0 +1,28 @@
+CHANGELOG.md
+  h_f3ef0ff4c98f5f 8
+Cargo.lock
+  h_f3ef0ff4c98f5f 641
+Cargo.toml
+  h_f3ef0ff4c98f5f 3
+fuzz/Cargo.lock
+  h_f3ef0ff4c98f5f 335
+package-lock.json
+  h_f3ef0ff4c98f5f 3,9
+package.json
+  h_f3ef0ff4c98f5f 3
+pyproject.toml
+  h_f3ef0ff4c98f5f 7
+python/protoruf/__init__.py
+  h_f3ef0ff4c98f5f 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1dc86e2e640700746be7fefb4bd5d47afa588155",
+  "prompts": {},
+  "humans": {
+    "h_f3ef0ff4c98f5f": {
+      "author": "William Nauroy <william.nauroy@gmail.com>"
+    }
+  }
+}
