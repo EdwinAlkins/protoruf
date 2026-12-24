@@ -27,7 +27,7 @@ __all__ = [
     "OpenIntEnum",
     "Schema",
 ]
-__version__ = "0.5.3"
+__version__ = "0.6.0"
 
 class DescriptorCache:
     """Pre-decoded descriptor pool.
