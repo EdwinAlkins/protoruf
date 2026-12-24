@@ -81,6 +81,8 @@ protoruf/
 ├── src/                       # Rust source code
 │   ├── lib.rs                 # Crate root + feature-gated binding modules
 │   ├── core.rs                # Core logic (pure Rust, no FFI)
+│   ├── json_codec.rs          # JSON <-> Protobuf for one message type
+│   ├── native/                # Plans and wire format; json.rs is the direct JSON path
 │   ├── python.rs              # Python bindings (PyO3, feature "python")
 │   ├── node.rs                # Node.js bindings (napi, feature "node")
 │   └── wasm.rs                # Browser/WASM bindings (wasm-bindgen, feature "wasm")

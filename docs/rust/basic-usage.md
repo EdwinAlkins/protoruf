@@ -10,7 +10,7 @@ Converting between JSON and Protobuf with the `core` module.
 | `compile_proto_from_sources()` | Compile `.proto` sources held in memory |
 | `json_to_protobuf_bytes()` | Convert a JSON string to Protobuf bytes |
 | `protobuf_to_json_string()` | Convert Protobuf bytes to a JSON string |
-| `load_descriptor_pool()` / `get_message_descriptor()` / `*_with_descriptor()` | The cached, high-throughput path ([Performance](advanced.md)) |
+| `DescriptorResolver` / `JsonCodec` | The cached, high-throughput path ([Performance](advanced.md)) |
 
 All functions return `Result<_, String>`; the `Err` carries a human-readable message. Binary
 values are `Vec<u8>` (returned) / `&[u8]` (borrowed).

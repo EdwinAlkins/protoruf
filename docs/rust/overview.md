@@ -44,8 +44,8 @@ let pb = core::json_to_protobuf_bytes(r#"{"id":"123"}"#, &descriptor, "user.User
 let json = core::protobuf_to_json_string(&pb, &descriptor, "user.User", true)?;
 ```
 
-For high-throughput loops, decode the pool once and reuse the resolved descriptor via the
-`*_with_descriptor` helpers (see the [API reference](api.md)).
+For high-throughput loops, build a `DescriptorResolver` once and reuse its `JsonCodec`s
+(see the [API reference](api.md)).
 
 ## Building the bindings
 

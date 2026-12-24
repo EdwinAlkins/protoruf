@@ -79,8 +79,8 @@ through PyPI trusted publishing. The PyPI workflow no longer waits for a
 `release: published` event created by the GitHub workflow's `GITHUB_TOKEN`.
 
 Both workflows reject a tag that disagrees with package versions. Watch their
-jobs under GitHub Actions. The PyPI workflow builds CPython 3.12, 3.13, and
-3.14 wheels for Linux x86_64, Windows x64, macOS Intel, and macOS arm64 using
+jobs under GitHub Actions. The PyPI workflow builds CPython 3.12, 3.13,
+3.14, and 3.15 wheels for Linux x86_64, Windows x64, macOS Intel, and macOS arm64 using
 the Cargo `dist` profile.
 
 ## Building wheels locally

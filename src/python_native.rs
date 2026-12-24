@@ -15,9 +15,9 @@
 use crate::descriptor_resolver::DescriptorResolver;
 use crate::native::plan::{CodecPlan, EnumPlan, FieldPlan, FieldType, Scalar, Value, WellKnown};
 use crate::native::wire::{
-    WIRE_I64, WIRE_LEN, WIRE_VARINT, encode_tag, read_fixed32, read_fixed64, read_len, read_tag,
-    read_varint, skip_field, unzigzag32, unzigzag64, write_len_delimited, write_varint, zigzag32,
-    zigzag64,
+    WIRE_I32, WIRE_I64, WIRE_LEN, WIRE_VARINT, encode_tag, read_fixed32, read_fixed64, read_len,
+    read_tag, read_varint, skip_field, unzigzag32, unzigzag64, write_len_delimited, write_varint,
+    zigzag32, zigzag64,
 };
 use crate::native::wkt;
 use pyo3::exceptions::{PyTypeError, PyValueError};
@@ -188,6 +188,55 @@ fn zero_value(py: Python<'_>, field: &FieldPlan) -> Option<Py<PyAny>> {
     }
 }
 
+/// A `str` from UTF-8 bytes. ASCII, by far the most common, is checked once and copied:
+/// `PyString::new` would scan the text again to find how to store it.
+pub(crate) fn new_string<'py>(py: Python<'py>, bytes: &[u8]) -> PyResult<Bound<'py, PyAny>> {
+    // Python shares the strings of 0 and 1 character.
+    if bytes.len() > 1 && bytes.is_ascii() {
+        // SAFETY: a new compact ASCII string has room for exactly `len` bytes of data,
+        // written before anything else can see the string.
+        unsafe {
+            let text = ffi::PyUnicode_New(bytes.len() as ffi::Py_ssize_t, 127);
+            let text = Bound::from_owned_ptr_or_err(py, text)?;
+            let data = ffi::PyUnicode_DATA(text.as_ptr()).cast::<u8>();
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), data, bytes.len());
+            return Ok(text);
+        }
+    }
+    let text = std::str::from_utf8(bytes).map_err(decode_error)?;
+    Ok(PyString::new(py, text).into_any())
+}
+
+/// Read a packed list of non-enum scalars. Its length is known beforehand, so the list
+/// is allocated once.
+fn read_packed<'py>(
+    py: Python<'py>,
+    scalar: Scalar,
+    packed: &[u8],
+) -> PyResult<Bound<'py, PyList>> {
+    let len = match scalar.wire_type() {
+        WIRE_I64 => packed.len() / 8,
+        WIRE_I32 => packed.len() / 4,
+        // The last byte of each varint has its high bit clear.
+        _ => packed.iter().filter(|byte| **byte < 0x80).count(),
+    };
+    let mut pos = 0;
+    // SAFETY: each of the `len` slots is set exactly once. On an early return the unset
+    // ones are NULL, which freeing the list handles; no Python code runs in between.
+    let list = unsafe {
+        let list = Bound::from_owned_ptr_or_err(py, ffi::PyList_New(len as ffi::Py_ssize_t))?;
+        for i in 0..len {
+            let item = read_plain_scalar(py, scalar, packed, &mut pos)?;
+            ffi::PyList_SET_ITEM(list.as_ptr(), i as ffi::Py_ssize_t, item.into_ptr());
+        }
+        list.cast_into_unchecked::<PyList>()
+    };
+    if pos != packed.len() {
+        return Err(decode_error("truncated packed field"));
+    }
+    Ok(list)
+}
+
 /// Read a non-enum scalar.
 fn read_plain_scalar<'py>(
     py: Python<'py>,
@@ -244,8 +293,7 @@ fn read_plain_scalar<'py>(
         }
         Scalar::String => {
             let bytes = read_len(data, pos).map_err(decode_error)?;
-            let text = std::str::from_utf8(bytes).map_err(decode_error)?;
-            PyString::new(py, text).into_any()
+            new_string(py, bytes)?
         }
         Scalar::Bytes => PyBytes::new(py, read_len(data, pos).map_err(decode_error)?).into_any(),
     };
@@ -596,6 +644,15 @@ impl NativeCodec {
                 }
                 FieldType::Repeated { value, .. } => {
                     if !matches!(slots[i], Slot::List(_)) {
+                        if let Value::Scalar(scalar) = value
+                            && wire_type == WIRE_LEN
+                            && scalar.packable()
+                            && !matches!(scalar, Scalar::Enum(_))
+                        {
+                            let packed = read_len(data, &mut pos).map_err(decode_error)?;
+                            slots[i] = Slot::List(read_packed(py, scalar, packed)?);
+                            continue;
+                        }
                         slots[i] = Slot::List(PyList::empty(py));
                     }
                     let Slot::List(list) = &slots[i] else {
@@ -1255,6 +1312,12 @@ impl NativeCodec {
                     }
                     write_tag(buf, number, WIRE_LEN);
                     write_len_delimited(buf, |b| -> PyResult<()> {
+                        if let Ok(list) = value.cast_exact::<PyList>() {
+                            for item in list.iter() {
+                                self.encode_scalar(scalar, &item)?.write(b);
+                            }
+                            return Ok(());
+                        }
                         for item in value.try_iter()? {
                             self.encode_scalar(scalar, &item?)?.write(b);
                         }

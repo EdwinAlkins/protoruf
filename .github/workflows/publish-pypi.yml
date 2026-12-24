@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
-        python-version: ['3.12', '3.13', '3.14']
+        python-version: ['3.12', '3.13', '3.14', '3.15']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,9 +33,10 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           command: build
-          args: --profile dist --locked --out dist -i python${{ matrix.python-version }}
+          # Profile-guided optimization: by maturin here, by scripts/pgo-prepare.sh on Linux.
+          args: --profile dist --locked --out dist -i python${{ matrix.python-version }} ${{ matrix.os != 'ubuntu-latest' && '--pgo' || '' }}
+          rustup-components: llvm-tools
           manylinux: auto
-          # Linux only (servers): profile-guided optimization, see scripts/pgo-prepare.sh.
           before-script-linux: source scripts/pgo-prepare.sh python${{ matrix.python-version }}
       - name: Install and test the built wheel
         run: |

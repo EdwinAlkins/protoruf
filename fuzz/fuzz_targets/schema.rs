@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 
 use prost_reflect::MessageDescriptor;
 use protoruf::core::{compile_proto_from_sources, get_message_descriptor, load_descriptor_pool};
+use protoruf::native::json::JsonPlan;
 
 const PROTO: &str = r#"
 syntax = "proto3";
@@ -65,4 +66,25 @@ pub fn node() -> MessageDescriptor {
         get_message_descriptor(&pool, "fuzz.Node").unwrap()
     })
     .clone()
+}
+
+/// The plan of the direct JSON conversion, checked against prost-reflect.
+pub fn plan() -> &'static JsonPlan {
+    static PLAN: OnceLock<JsonPlan> = OnceLock::new();
+    PLAN.get_or_init(|| JsonPlan::build(&node()).expect("the fuzzed message has a plan"))
+}
+
+/// Equal documents, but for the order of map entries, which prost-reflect does not fix.
+pub fn assert_same_json(direct: &str, reference: &str) {
+    let parse = |text| serde_json::from_str::<serde_json::Value>(text).unwrap();
+    assert_eq!(direct.len(), reference.len(), "{direct}\n{reference}");
+    // serde_json refuses documents as deep as those protobuf allows.
+    if reference
+        .bytes()
+        .filter(|b| matches!(b, b'{' | b'['))
+        .count()
+        < 120
+    {
+        assert_eq!(parse(direct), parse(reference));
+    }
 }

@@ -150,8 +150,9 @@ pub struct MessagePlan {
     by_number: NumberIndex,
 }
 
+/// Field number -> index of the field in its plan.
 #[derive(Clone, Debug)]
-enum NumberIndex {
+pub(super) enum NumberIndex {
     /// Field numbers are small: direct table lookup.
     Dense(Vec<u16>),
     Sparse(HashMap<u32, usize>),
@@ -160,16 +161,37 @@ enum NumberIndex {
 const DENSE_LIMIT: u32 = 1024;
 const ABSENT: u16 = u16::MAX;
 
-impl MessagePlan {
+impl NumberIndex {
+    /// Index `numbers`, sorted in ascending order, by position.
+    pub(super) fn new(numbers: &[u32]) -> Self {
+        let max = numbers.last().copied().unwrap_or(0);
+        if max < DENSE_LIMIT {
+            let mut table = vec![ABSENT; max as usize + 1];
+            for (i, number) in numbers.iter().enumerate() {
+                table[*number as usize] = i as u16;
+            }
+            NumberIndex::Dense(table)
+        } else {
+            NumberIndex::Sparse(numbers.iter().enumerate().map(|(i, n)| (*n, i)).collect())
+        }
+    }
+
     #[inline]
-    pub fn field_index(&self, number: u32) -> Option<usize> {
-        match &self.by_number {
+    pub(super) fn get(&self, number: u32) -> Option<usize> {
+        match self {
             NumberIndex::Dense(table) => match table.get(number as usize) {
                 Some(&i) if i != ABSENT => Some(i as usize),
                 _ => None,
             },
             NumberIndex::Sparse(map) => map.get(&number).copied(),
         }
+    }
+}
+
+impl MessagePlan {
+    #[inline]
+    pub fn field_index(&self, number: u32) -> Option<usize> {
+        self.by_number.get(number)
     }
 }
 
@@ -238,22 +260,8 @@ impl Builder {
             }
         }
 
-        let max = fields.last().map_or(0, |f| f.number);
-        let by_number = if max < DENSE_LIMIT {
-            let mut table = vec![ABSENT; max as usize + 1];
-            for (i, f) in fields.iter().enumerate() {
-                table[f.number as usize] = i as u16;
-            }
-            NumberIndex::Dense(table)
-        } else {
-            NumberIndex::Sparse(
-                fields
-                    .iter()
-                    .enumerate()
-                    .map(|(i, f)| (f.number, i))
-                    .collect(),
-            )
-        };
+        let numbers: Vec<u32> = fields.iter().map(|f| f.number).collect();
+        let by_number = NumberIndex::new(&numbers);
 
         let plan = &mut self.messages[index];
         plan.fields = fields;
@@ -336,7 +344,7 @@ impl Builder {
     }
 }
 
-fn scalar(kind: &Kind) -> Result<Scalar, String> {
+pub(super) fn scalar(kind: &Kind) -> Result<Scalar, String> {
     Ok(match kind {
         Kind::Double => Scalar::Double,
         Kind::Float => Scalar::Float,

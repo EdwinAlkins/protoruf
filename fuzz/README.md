@@ -22,8 +22,8 @@ input that takes more than 5 s, which is how a quadratic path shows up.
 | Target | What | Checks |
 |--------|------|--------|
 | `wire` | `native::wire` on arbitrary bytes, read as a message of unknown fields | no panic, positions move forward and stay in bounds, varints and zigzag round-trip |
-| `core_decode` | arbitrary bytes → JSON (`core`, prost-reflect) for a message using every field kind | no panic; JSON that decodes encodes back to the same JSON |
-| `core_json` | arbitrary text → protobuf for the same message (`json.dict` and `seeds/` help it reach valid JSON) | no panic; what encodes decodes back |
+| `core_decode` | arbitrary bytes → JSON (`core`, prost-reflect) for a message using every field kind | no panic; JSON that decodes encodes back to the same JSON; the direct conversion (`native::json`) agrees |
+| `core_json` | arbitrary text → protobuf for the same message (`json.dict` and `seeds/` help it reach valid JSON) | no panic; what encodes decodes back; the direct conversion agrees |
 
 A failing input is saved under `artifacts/<target>/`; replay it with
 `cargo +nightly fuzz run <target> artifacts/<target>/<file>`, then turn it into a test.
