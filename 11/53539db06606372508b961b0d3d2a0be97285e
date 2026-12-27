@@ -1,0 +1,34 @@
+.github/workflows/pgo-check.yml
+  h_f3ef0ff4c98f5f 22,41
+.github/workflows/publish-pypi.yml
+  h_f3ef0ff4c98f5f 26,37
+CHANGELOG.md
+  h_f3ef0ff4c98f5f 8-15
+Cargo.lock
+  h_f3ef0ff4c98f5f 641
+Cargo.toml
+  h_f3ef0ff4c98f5f 3
+dev-docs/PYPI_DEPLOY.md
+  h_f3ef0ff4c98f5f 83,121
+fuzz/Cargo.lock
+  h_f3ef0ff4c98f5f 335
+package-lock.json
+  h_f3ef0ff4c98f5f 3,9
+package.json
+  h_f3ef0ff4c98f5f 3
+pyproject.toml
+  h_f3ef0ff4c98f5f 7
+python/protoruf/__init__.py
+  h_f3ef0ff4c98f5f 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1153539db06606372508b961b0d3d2a0be97285e",
+  "prompts": {},
+  "humans": {
+    "h_f3ef0ff4c98f5f": {
+      "author": "William Nauroy <william.nauroy@gmail.com>"
+    }
+  }
+}
