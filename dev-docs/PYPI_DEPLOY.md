@@ -80,7 +80,7 @@ through PyPI trusted publishing. The PyPI workflow no longer waits for a
 
 Both workflows reject a tag that disagrees with package versions. Watch their
 jobs under GitHub Actions. The PyPI workflow builds CPython 3.12, 3.13,
-3.14, and 3.15 wheels for Linux x86_64, Windows x64, macOS Intel, and macOS arm64 using
+3.14, and 3.15 wheels for Linux x86_64 and aarch64, Windows x64, macOS Intel, and macOS arm64 using
 the Cargo `dist` profile.
 
 ## Building wheels locally
@@ -118,7 +118,7 @@ The workflow builds wheels for:
 
 | Platform | Architectures |
 |----------|---------------|
-| Linux    | x86_64 |
+| Linux    | x86_64, aarch64 |
 | Windows  | x64 |
 | macOS    | x86_64 (Intel), aarch64 (Apple Silicon) |
 

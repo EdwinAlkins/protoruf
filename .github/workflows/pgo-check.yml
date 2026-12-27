@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel, macos-15]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-15]
     defaults:
       run:
         shell: bash
@@ -38,7 +38,7 @@ jobs:
         uses: PyO3/maturin-action@v1
         with:
           command: build
-          args: --profile dist --locked --out dist -i python3.15 ${{ matrix.os != 'ubuntu-latest' && '--pgo' || '' }}
+          args: --profile dist --locked --out dist -i python3.15 ${{ runner.os != 'Linux' && '--pgo' || '' }}
           rustup-components: llvm-tools
           manylinux: auto
           before-script-linux: source scripts/pgo-prepare.sh python3.15

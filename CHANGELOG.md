@@ -5,6 +5,14 @@ All notable changes to **protoruf** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2026-12-27
+
+### Packaging & CI
+
+- **Linux aarch64 wheels** for CPython 3.12 to 3.15, built on an ARM runner with
+  profile-guided optimization like the x86_64 ones: installing protoruf there no longer
+  needs Rust. The `PGO check` workflow covers this platform too.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
